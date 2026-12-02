@@ -108,3 +108,23 @@ WHERE Id = 5;
 -- Remove Roberto from Orders
 DELETE FROM Orders
 WHERE CustomerName = 'Roberto';
+
+-- Find in Electronics all products that start with 'S'
+SELECT * FROM Electronics
+WHERE Name LIKE 'S%';
+
+-- Find in Electronics all products that contain 'Galaxy'
+SELECT * FROM Electronics
+WHERE Name LIKE '%galaxy%';
+
+-- Find in Electronics all products that end with 'o'
+SELECT * FROM Electronics
+WHERE Name LIKE '%o';\
+
+-- Practie FOREIGN KEY
+CREATE TABLE Suppliers(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Name TEXT NOT NULL,
+    ElectronicsId INTEGER,
+    FOREIGN KEY (ElectronicsId) REFERENCES Electronics(Id)
+);
