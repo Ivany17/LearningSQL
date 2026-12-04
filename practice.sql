@@ -128,3 +128,58 @@ CREATE TABLE Suppliers(
     ElectronicsId INTEGER,
     FOREIGN KEY (ElectronicsId) REFERENCES Electronics(Id)
 );
+
+-- Create the new table TestTable
+CREATE TABLE TestTable(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Name TEXT NOT NULL
+);
+
+-- Add the new column using ALTER TABLE
+ALTER TABLE TestTable ADD COLUMN Price REAL;
+
+-- Rename the column using ALTER TABLE
+ALTER TABLE TestTable RENAME COLUMN Name TO ProductName;
+
+-- Delete the column using ALTER TABLE
+ALTER TABLE TestTable DROP COLUMN Price;
+
+-- Create the new table Users with UNIQUE
+CREATE TABLE Users(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Email TEXT NOT NULL UNIQUE,
+    Username TEXT UNIQUE
+);
+
+INSERT INTO Users(Email, Username)
+VALUES
+    ('ivan@example.com', 'ivan123'),
+    ('maria@example.com', 'maria456');
+
+-- Create an error because of the UNIQUE Email
+INSERT INTO Users(Email, Username)
+VALUES
+    ('ivan@example.com', 'newuser');
+
+-- Create the new table TestDefault for testing the DEFAULT
+CREATE TABLE TestDefault(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Name TEXT NOT NULL,
+    Status TEXT DEFAULT 'Active'
+);
+
+-- For DEFAULT 'Active'
+INSERT INTO TestDefault(Name)
+VALUES
+    ('Ivan'),
+    ('Maria');
+
+-- For 'Inactive'
+INSERT INTO TestDefault(Name, Status)
+VALUES ('Petro', 'Inactive');
+
+-- For NULL
+INSERT INTO TestDefault(Name, Status)
+VALUES ('Oleksiy', NULL);
+
+SELECT * FROM TestDefault;
