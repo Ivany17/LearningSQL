@@ -182,4 +182,35 @@ VALUES ('Petro', 'Inactive');
 INSERT INTO TestDefault(Name, Status)
 VALUES ('Oleksiy', NULL);
 
-SELECT * FROM TestDefault;
+-- Create the new table Employees for testing the CHECK
+CREATE TABLE Employees(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Name TEXT NOT NULL,
+    Age INTEGER CHECK (Age >= 18),
+    Salary REAL CHECK (Salary > 0)
+);
+
+-- Insert the correct data
+INSERT INTO Employees(Name, Age, Salary)
+VALUES
+    ('Ivan', 25, 5000),
+    ('Maria', 30, 6000); 
+
+-- Insert the wrong data
+INSERT INTO Employees(Name, Age, Salary)
+VALUES ('Oleh', 16, 4000);
+
+-- Practice Subqueries. Get the gadgets that have the Price higher, than the Average Price
+SELECT Name, Price
+FROM Electronics
+WHERE Price > (SELECT AVG(Price) FROM Electronics);
+
+-- Show the name and price of the most expensive product in Electronics
+SELECT Name, Price
+FROM Electronics
+WHERE Price = (SELECT MAX(Price) FROM Electronics);
+
+-- Show the name and price of the products that are more expensive than average price of products in category 'Аксесуари'
+SELECT Name, Price
+FROM Electronics
+WHERE Price > (SELECT AVG(Price) FROM Electronics WHERE Category = 'Аксесуари');

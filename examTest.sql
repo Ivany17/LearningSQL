@@ -1,64 +1,73 @@
--- 1. Створи таблицю Bands
-CREATE TABLE Bands(
+-- 1. Створи таблицю Students
+CREATE TABLE Students(
     Id INTEGER PRIMARY KEY AUTOINCREMENT,
     Name TEXT NOT NULL,
-    Country TEXT
+    Email TEXT NOT NULL UNIQUE,
+    Age INTEGER CHECK (Age >= 17),
+    Status TEXT DEFAULT 'Active'
 );
 
--- 2. Створи таблицю Concerts
-CREATE TABLE Concerts(
+-- 2. Створи таблицю Grades
+CREATE TABLE Grades(
     Id INTEGER PRIMARY KEY AUTOINCREMENT,
-    BandId INTEGER,
-    Stage TEXT,
-    TicketPrice REAL,
-    TicketsSold INTEGER
+    StudentId INTEGER,
+    Subject TEXT NOT NULL,
+    Grade INTEGER CHECK (Grade >= 1 AND Grade <= 5),
+    FOREIGN KEY (StudentId) REFERENCES Students(Id)
 );
 
 -- 3. Додай дані
-INSERT INTO Bands(Name, Country)
+INSERT INTO Students(Name, Email, Age, Status)
 VALUES
-    ('The Rolling Stones', 'UK'),
-    ('Daft Punk', 'France'),
-    ('Metallica', 'USA'),
-    ('Queen', 'UK'),
-    ('Coldplay', 'UK');
+    ('Ivan', 'ivan@example.com', 20, 'Active'),
+    ('Maria', 'maria@example.com', 22, 'Active'),
+    ('Oleg', 'oleg@example.com', 19, 'Inactive'),
+    ('Anna', 'anna@example.com', 21, 'Active');
 
-INSERT INTO Concerts(BandId, Stage, TicketPrice, TicketsSold)
+INSERT INTO Grades(StudentId, Subject, Grade)
 VALUES
-    (1, 'Main Stage', 150.00, 5000),
-    (2, 'Electronic Stage', 80.00, 3000),
-    (3, 'Rock Stage', 120.00, 4000),
-    (1, 'Main Stage', 150.00, 2000),
-    (4, 'Main Stage', 130.00, 3500);
+    (1, 'Math', 5),
+    (1, 'Physics', 4),
+    (2, 'Math', 5),
+    (2, 'Chemistry', 3),
+    (3, 'Math', 2),
+    (4, 'Physics', 5);
 
--- 4. Виведи назву кожного гурту та назву сцени, на якій він виступав, для всіх концертів
-SELECT b.Name, c.Stage
-FROM Bands AS b
-JOIN Concerts AS c ON b.Id = c.BandId;
+-- 4. Виведи ім'я студента та назву предмета, з якого він отримав оцінку 5.
+SELECT s.Name, g.Subject, g.Grade
+FROM Students AS S
+JOIN Grades AS g ON s.Id = g.StudentId
+WHERE g.Grade = 5;
 
--- 5. Порахуй, скільки всього квитків було продано на кожен гурт
-SELECT b.Name, SUM(c.TicketsSold)
-FROM Bands AS b
-JOIN Concerts AS c ON b.Id = c.BandId
-GROUP BY b.Name;
+-- 5. Виведи ім'я студента та його середню оцінку з усіх предметів.
+SELECT s.Name, AVG(g.Grade)
+FROM Students AS S
+JOIN Grades AS g ON s.Id = g.StudentId
+GROUP BY s.Name;
 
--- 6. Виведи всі гурти (навіть ті, які не мають концертів) та кількість їхніх концертів.
-SELECT b.Name, COUNT(c.Id)
-FROM Bands AS b
-LEFT JOIN Concerts AS c ON b.Id = c.BandId
-GROUP BY b.Name;
+-- 6. Виведи ім'я студента та кількість предметів, з яких він має оцінки. 
+SELECT s.Name, COUNT(g.Grade)
+FROM Students AS S
+JOIN Grades AS g ON s.Id = g.StudentId
+GROUP BY s.Name;
 
--- 7. Зміни ціну квитка на концерт гурту "Daft Punk" на 95.00
-UPDATE Concerts
-SET TicketPrice = 95.00
+-- 7. Виведи ім'я студента, який отримав найвищу оцінку з предмету "Math"
+SELECT Students.Name, Grades.Grade
+FROM Students
+JOIN Grades ON Students.Id = Grades.StudentId
+WHERE Grade = (SELECT MAX(Grade) FROM Grades WHERE Subject = 'Math') AND Subject = 'Math';
+
+-- 8. Зміни статус студента Oleg на 'Active'.
+UPDATE Students
+SET Status = 'Active'
+WHERE Id = 3;
+
+-- 9. Видали оцінку студента Ivan з предмету "Physics"
+DELETE FROM Grades
 WHERE Id = 2;
 
--- 8. Видали концерт гурту "Queen"
-DELETE FROM Concerts
-WHERE Id = 5;
-
--- 9. Виведи назву гурту та загальну суму грошей, яку він заробив на всіх своїх концертах
-SELECT b.Name, SUM(c.TicketPrice * c.TicketsSold) AS TotalPrice
-FROM Bands AS b
-JOIN Concerts AS c ON b.Id = c.BandId
-GROUP BY b.Name;
+-- 10. Виведи ім'я студента та назву предмета, з якого він отримав оцінку нижче середньої оцінки з цього ж предмету.
+SELECT Students.Name, Grades.Grade, Grades.Subject
+FROM Students
+JOIN Grades ON Students.Id = Grades.StudentId
+WHERE Grade < (SELECT AVG(Grade) FROM Grades);
