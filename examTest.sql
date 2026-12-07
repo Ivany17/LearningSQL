@@ -1,73 +1,71 @@
--- 1. Створи таблицю Students
-CREATE TABLE Students(
+-- 1. Створи таблицю Members
+CREATE TABLE Members(
     Id INTEGER PRIMARY KEY AUTOINCREMENT,
-    Name TEXT NOT NULL,
+    FullName TEXT NOT NULL,
     Email TEXT NOT NULL UNIQUE,
-    Age INTEGER CHECK (Age >= 17),
-    Status TEXT DEFAULT 'Active'
+    RegistrationDate TEXT DEFAULT CURRENT_DATE
 );
 
--- 2. Створи таблицю Grades
-CREATE TABLE Grades(
+-- 2. Створи таблицю Loans
+CREATE TABLE Loans(
     Id INTEGER PRIMARY KEY AUTOINCREMENT,
-    StudentId INTEGER,
-    Subject TEXT NOT NULL,
-    Grade INTEGER CHECK (Grade >= 1 AND Grade <= 5),
-    FOREIGN KEY (StudentId) REFERENCES Students(Id)
+    MemberId INTEGER,
+    BookTitle TEXT NOT NULL,
+    LoanDate TEXT NOT NULL,
+    DaysLate INTEGER CHECK (DaysLate >= 0),
+    FOREIGN KEY (MemberId) REFERENCES Members(Id)
 );
 
 -- 3. Додай дані
-INSERT INTO Students(Name, Email, Age, Status)
+INSERT INTO Members(FullName, Email, RegistrationDate)
 VALUES
-    ('Ivan', 'ivan@example.com', 20, 'Active'),
-    ('Maria', 'maria@example.com', 22, 'Active'),
-    ('Oleg', 'oleg@example.com', 19, 'Inactive'),
-    ('Anna', 'anna@example.com', 21, 'Active');
+    ('Ivan Petrenko', 'ivan@example.com', '2024-01-15'),
+    ('Maria Sydorenko', 'maria@example.com', '2024-02-20'),
+    ('Oleg Kovalenko', 'oleg@example.com', '2024-03-10'),
+    ('Anna Shevchenko', 'anna@example.com', '2024-04-05');
 
-INSERT INTO Grades(StudentId, Subject, Grade)
+INSERT INTO Loans(MemberId, BookTitle, LoanDate, DaysLate)
 VALUES
-    (1, 'Math', 5),
-    (1, 'Physics', 4),
-    (2, 'Math', 5),
-    (2, 'Chemistry', 3),
-    (3, 'Math', 2),
-    (4, 'Physics', 5);
+    (1, 'SQL for Beginners', '2024-05-01', 5),
+    (2, 'Python Crash Course', '2024-05-10', 0),
+    (1, 'C# in Depth', '2024-05-15', 2),
+    (3, 'The Art of Programming', '2024-05-20', 10),
+    (2, 'Data Science Handbook', '2024-06-01', 0);
 
--- 4. Виведи ім'я студента та назву предмета, з якого він отримав оцінку 5.
-SELECT s.Name, g.Subject, g.Grade
-FROM Students AS S
-JOIN Grades AS g ON s.Id = g.StudentId
-WHERE g.Grade = 5;
+-- 4. Виведи ім'я читача та назву книги, яку він взяв, для всіх позик
+SELECT m.FullName, l.BookTitle
+FROM Members AS m
+JOIN Loans AS l ON m.Id = l.MemberId;
 
--- 5. Виведи ім'я студента та його середню оцінку з усіх предметів.
-SELECT s.Name, AVG(g.Grade)
-FROM Students AS S
-JOIN Grades AS g ON s.Id = g.StudentId
-GROUP BY s.Name;
+-- 5. Порахуй, скільки книг взяв кожен читач
+SELECT m.FullName, COUNT(l.id)
+FROM Members AS m
+JOIN Loans AS l ON m.Id = l.MemberId
+GROUP BY m.FullName;
 
--- 6. Виведи ім'я студента та кількість предметів, з яких він має оцінки. 
-SELECT s.Name, COUNT(g.Grade)
-FROM Students AS S
-JOIN Grades AS g ON s.Id = g.StudentId
-GROUP BY s.Name;
+-- 6. Виведи всіх читачів (навіть тих, хто не брав книг) та кількість їхніх позик
+SELECT m.FullName, COUNT(l.Id)
+FROM Members AS m
+LEFT JOIN Loans AS l ON m.Id = l.MemberId
+GROUP BY m.FullName;
 
--- 7. Виведи ім'я студента, який отримав найвищу оцінку з предмету "Math"
-SELECT Students.Name, Grades.Grade
-FROM Students
-JOIN Grades ON Students.Id = Grades.StudentId
-WHERE Grade = (SELECT MAX(Grade) FROM Grades WHERE Subject = 'Math') AND Subject = 'Math';
+-- 7. Зміни кількість прострочених днів (DaysLate) для позики з Id = 1 на 7
+UPDATE Loans
+SET DaysLate = 7
+WHERE Id = 1;
 
--- 8. Зміни статус студента Oleg на 'Active'.
-UPDATE Students
-SET Status = 'Active'
-WHERE Id = 3;
+-- 8. Видали позику з Id = 5.
+DELETE Loans
+WHERE Id = 5;
 
--- 9. Видали оцінку студента Ivan з предмету "Physics"
-DELETE FROM Grades
-WHERE Id = 2;
+-- 9. Виведи ім'я читача, який має найбільшу кількість прострочених днів (DaysLate) за одну позику
+SELECT Members.FullName, Loans.DaysLate
+FROM Loans
+JOIN Members ON Loans.MemberId = Members.Id
+WHERE DaysLate = (SELECT MAX(Loans.DaysLate) FROM Loans);
 
--- 10. Виведи ім'я студента та назву предмета, з якого він отримав оцінку нижче середньої оцінки з цього ж предмету.
-SELECT Students.Name, Grades.Grade, Grades.Subject
-FROM Students
-JOIN Grades ON Students.Id = Grades.StudentId
-WHERE Grade < (SELECT AVG(Grade) FROM Grades);
+-- 10. Виведи ім'я читача та назву книги, але тільки для тих позик, де DaysLate більше середнього значення DaysLate по всіх позиках.
+SELECT Members.FullName, Loans.BookTitle
+FROM Loans
+JOIN Members ON Loans.MemberId = Members.Id
+Where DaysLate > (SELECT AVG(Loans.DaysLate) FROM Loans);
