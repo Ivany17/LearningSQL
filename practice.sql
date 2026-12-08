@@ -214,3 +214,12 @@ WHERE Price = (SELECT MAX(Price) FROM Electronics);
 SELECT Name, Price
 FROM Electronics
 WHERE Price > (SELECT AVG(Price) FROM Electronics WHERE Category = 'Аксесуари');
+
+-- Practice CASE
+SELECT Name, Price,
+    CASE
+        WHEN Price >= 1000 THEN 'Expensive'
+        WHEN Price > 500 THEN 'Medium'
+        ELSE 'Cheap'
+    END AS PriceCategory
+FROM Electronics;
