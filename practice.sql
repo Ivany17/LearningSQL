@@ -223,3 +223,31 @@ SELECT Name, Price,
         ELSE 'Cheap'
     END AS PriceCategory
 FROM Electronics;
+
+-- Practive Transaction and create the table Accounts and insert the data
+CREATE TABLE Accounts(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Owner TEXT NOT NULL,
+    Balance REAL DEFAULT 0
+);
+
+INSERT INTO Accounts(Owner, Balance)
+VALUES
+    ('Ivan', 1000.00),
+    ('Maria', 500.00);
+
+-- Start transaction
+BEGIN TRANSACTION;
+
+-- Transfer 100 from Ivan to Maria
+UPDATE Accounts SET Balance = Balance - 100 WHERE Owner = 'Ivan';
+UPDATE Accounts SET Balance = Balance + 100 WHERE Owner = 'Maria';
+
+-- Check intermediate result
+SELECT * FROM Accounts;
+
+-- If everything is OK, save changes
+COMMIT;
+
+-- If something went wrong, undo all changes
+ROLLBACK;
