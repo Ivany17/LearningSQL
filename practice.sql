@@ -251,3 +251,12 @@ COMMIT;
 
 -- If something went wrong, undo all changes
 ROLLBACK;
+
+-- CREATE INDEX
+CREATE INDEX idx_category ON Electronics(Category);
+
+-- Test VIEW ExpensiveElectronics for gadgets in Electronics that are more expensive than 1000
+CREATE VIEW ExpensiveElectronics AS
+SELECT Name, Price
+FROM Electronics
+WHERE Price > 1000;
